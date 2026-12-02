@@ -5,13 +5,13 @@
  */
 
 /** Versión de recoger-root.sh en remote/: si el servidor tiene una anterior, la ficha ofrece actualizarla. */
-export const ROOT_SCRIPT_VERSION = 6
+export const ROOT_SCRIPT_VERSION = 7
 
 const SECTIONS = new Set([
   'version', 'sistema', 'procesos', 'memoria', 'disco', 'sesiones', 'puertos', 'intentos', 'actualizaciones', 'bastionado',
-  'version_root', 'servicios', 'contenedores', 'bastionado_root', 'fail2ban', 'inventario', 'webs', 'servicios_detalle', 'fin_root', 'correo', 'espera',
+  'version_root', 'servicios', 'contenedores', 'consumo', 'bastionado_root', 'fail2ban', 'inventario', 'webs', 'servicios_detalle', 'fin_root', 'correo', 'espera',
 ])
-const ROOT_SECTIONS = ['servicios', 'contenedores', 'bastionado_root', 'fail2ban', 'inventario', 'webs', 'servicios_detalle']
+const ROOT_SECTIONS = ['servicios', 'contenedores', 'consumo', 'bastionado_root', 'fail2ban', 'inventario', 'webs', 'servicios_detalle']
 const FRAMED = ['intentos', 'inventario', 'webs', 'servicios_detalle']
 
 export type Sections = Record<string, string[]>
@@ -87,6 +87,8 @@ export type Reading = {
   sessions?: { user: string; from: string }[]
   /** Los procesos que más CPU consumían en ese momento (recoger v4): nombre al final, puede llevar espacios. */
   processes?: { name: string; cpu: number; mem: number }[]
+  /** CPU y memoria por contenedor (recoger-root v7, docker stats); los de Swarm se llaman «servicio.1.…». */
+  consume?: { name: string; cpu: number; mem: number }[]
   ports?: number[]
   attempts?: { total: number; hour: number; ips: { ip: string; n: number }[]; trusted: boolean } | null // null = sin fuente
   updates?: { pending: number; reboot: boolean; held: number }
@@ -212,6 +214,15 @@ export function interpret(text: string): Reading {
       })
       .filter((x): x is { name: string; cpu: number; mem: number } => x !== null && x.name !== '')
     if (p.length) d.processes = p.slice(0, 8)
+  }
+  if (sec.consumo) {
+    const c = sec.consumo
+      .map((l) => {
+        const x = l.split('\t')
+        return x.length >= 3 && x[0] ? { name: x[0].slice(0, 100), cpu: num(x[1].replace('%', '')), mem: num(x[2].replace('%', '')) } : null
+      })
+      .filter((x): x is { name: string; cpu: number; mem: number } => x !== null)
+    if (c.length) d.consume = c.slice(0, 300)
   }
   if (sec.puertos) d.ports = [...new Set(sec.puertos.join(' ').split(/\s+/).filter((p) => /^\d+$/.test(p)).map(Number).filter((p) => p > 0 && p < 65536))].sort((a, b) => a - b)
   if (sec.intentos && framed.has('intentos')) d.attempts = attempts(sec.intentos)

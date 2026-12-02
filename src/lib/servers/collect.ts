@@ -56,6 +56,22 @@ export async function readServer(server: Server) {
   const t = cards(r, ctx)
   const c = checks(r, ctx)
   const { live, global } = levels(t, c)
+  // Consumo por servicio (recoger-root v7): docker stats da por contenedor y los de Swarm se llaman «servicio.1.…»
+  let consume: Record<string, { cpu: number; mem: number }> | undefined
+  if (r.consume?.length) {
+    const cont = await prisma.serverContainer.findMany({ where: { serverId: server.id }, select: { name: true } })
+    const names = new Set(cont.map((x) => x.name))
+    const acc = new Map<string, { cpu: number; mem: number }>()
+    for (const x of r.consume) {
+      const key = names.has(x.name) ? x.name : x.name.includes('.') && names.has(x.name.split('.')[0]) ? x.name.split('.')[0] : null
+      if (!key) continue
+      const a = acc.get(key) ?? { cpu: 0, mem: 0 }
+      a.cpu += x.cpu
+      a.mem = Math.max(a.mem, x.mem)
+      acc.set(key, a)
+    }
+    if (acc.size) consume = Object.fromEntries([...acc.entries()].map(([k, v]) => [k, { cpu: Math.round(v.cpu * 10) / 10, mem: Math.round(v.mem * 10) / 10 }]))
+  }
   const incident = live === 'amber' || live === 'red'
   const snapshot = {
     readAt: now.toISOString(), version: r.version, rootVersion: r.rootVersion, root: r.root, complete: r.complete,
@@ -64,6 +80,7 @@ export async function readServer(server: Server) {
     attempts: r.attempts ? { total: r.attempts.total, hour: r.attempts.hour } : r.attempts === null ? null : undefined,
     updates: r.updates ?? null, mail: r.mail ?? null, domains: r.domains ?? null, fail2ban: r.fail2ban ?? null,
     cards: t as Snapshot['cards'], protection: checksSummary(c),
+    consume,
   } satisfies Snapshot
 
   await prisma.server.update({
