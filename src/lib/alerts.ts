@@ -10,7 +10,9 @@ import type { Snapshot } from './servers/snapshot'
 
 export type AlertKind = 'web' | 'ssl' | 'server' | 'patches' | 'deps'
 export type AlertLevel = 'critical' | 'warning'
-export type Alert = { key: string; kind: AlertKind; level: AlertLevel; title: string; detail: string; href: string; at: Date | null }
+/** Comando para arreglar lo que falta, cuando la alerta va por comprobaciones de protección. */
+export type AlertFix = { detail: string; fix: string | null }
+export type Alert = { key: string; kind: AlertKind; level: AlertLevel; title: string; detail: string; href: string; at: Date | null; fixes?: AlertFix[] }
 
 export const ALERT_KIND_LABEL: Record<AlertKind, string> = { web: 'Webs', ssl: 'Certificados', server: 'Servidores', patches: 'Parches', deps: 'Dependencias' }
 
@@ -64,7 +66,7 @@ function redReasons(snap: Snapshot | null) {
 
 async function serverAlertsList(): Promise<Alert[]> {
   const servers = await prisma.server.findMany({
-    select: { id: true, name: true, status: true, error: true, lastOkAt: true, lastAttemptAt: true, intervalSec: true, snapshot: true, checks: { where: { ok: false }, select: { detail: true } } },
+    select: { id: true, name: true, status: true, error: true, lastOkAt: true, lastAttemptAt: true, intervalSec: true, snapshot: true, checks: { where: { ok: false }, select: { detail: true, fix: true } } },
   })
   const out: Alert[] = []
   for (const s of servers) {
@@ -76,7 +78,7 @@ async function serverAlertsList(): Promise<Alert[]> {
       out.push({ key: `server-red-${s.id}`, kind: 'server', level: 'critical', title: s.name, detail: why.length ? `En rojo: ${why.join('; ')}` : 'En rojo', href, at: s.lastAttemptAt })
     }
     else if (level === 'grey') out.push({ key: `server-grey-${s.id}`, kind: 'server', level: 'critical', title: s.name, detail: s.error ? `Sin datos: ${s.error}` : 'Sin datos recientes', href, at: s.lastOkAt })
-    if (s.checks.length) out.push({ key: `server-checks-${s.id}`, kind: 'server', level: 'warning', title: s.name, detail: `Protección incompleta: ${s.checks.map((c) => c.detail).join(', ')}`, href, at: s.lastOkAt })
+    if (s.checks.length) out.push({ key: `server-checks-${s.id}`, kind: 'server', level: 'warning', title: s.name, detail: `Protección incompleta: ${s.checks.map((c) => c.detail).join(', ')}`, href, at: s.lastOkAt, fixes: s.checks.flatMap((c) => (c.detail ? [{ detail: c.detail, fix: c.fix }] : [])) })
     const m = snap?.cards?.maintenance
     if (m?.security) out.push({ key: `patches-${s.id}`, kind: 'patches', level: 'warning', title: s.name, detail: `${m.security} ${m.security === 1 ? 'parche' : 'parches'} de seguridad ${m.security === 1 ? 'pendiente' : 'pendientes'}: apt upgrade`, href, at: s.lastOkAt })
     if (m?.reboot) out.push({ key: `reboot-${s.id}`, kind: 'server', level: 'warning', title: s.name, detail: 'Reinicio pendiente tras actualizar', href, at: s.lastOkAt })
