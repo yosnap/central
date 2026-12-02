@@ -105,7 +105,8 @@ function services(swarm: string[], containers: string[]): Service[] {
     const r = rep.trim().match(/^(\d+)\/(\d+)/)
     if (!name || !r) continue
     // 0/0 (Dokploy y Easypanel escalan a cero al pulsar «stop») no está caído: está apagado a propósito
-    const completed = rep.includes('completed')
+    // «(completed)» lo pone el script; con scripts anteriores lo deduce del estado de la última tarea (v6 lo trae)
+    const completed = rep.includes('completed') || (r[1] !== r[2] && last.trim().startsWith('Complete'))
     const down = r[1] !== r[2] && !completed
     out.push({
       name: name.slice(0, 64), kind: 'swarm', ok: !down, scaled: r[2] === '0' && r[1] === '0' && !completed,

@@ -36,6 +36,14 @@ describe('servicios de Swarm: tareas puntuales y servicios caídos', () => {
     expect(r.services?.[0].ok).toBe(true)
   })
 
+  test('un 0/1 cuya última tarea acabó en Complete (scripts sin marcarlo) también está completado', () => {
+    const r = interpret(lectura(['bloom_mcp-migrate\t0/1\tComplete 38 hours ago\t']))
+    const m = r.services?.[0]
+    expect(m?.done).toBe(true)
+    expect(m?.ok).toBe(true)
+    expect(cards(r, ctx).services?.down).toEqual([])
+  })
+
   test('un 0/1 sin completar sigue caído, con el motivo de la última tarea', () => {
     const r = interpret(lectura(['roto\t0/1\tFailed 5 minutes ago\timage not found']))
     const s = r.services?.[0]
