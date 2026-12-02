@@ -73,7 +73,7 @@ Nunca incluyen IPs, direcciones SSH, rutas de clave, tokens ni secretos (`src/li
 | `GET /api/v1/webs` | lectura | `{ websites }`. Filtros: `tipo` (CLIENT, OWN, CENTRAL), `caidas=1` |
 | `GET /api/v1/servidores` | lectura | `{ servers }`: estado, CPU, memoria, disco, servicios, protección y proyectos |
 | `GET /api/v1/servidores/{id}` | lectura | Ficha: tarjetas, comprobaciones, contenedores, dominios y proyectos |
-| `GET /api/v1/alertas` | lectura | `{ alerts }`: abiertas, primero las críticas |
+| `GET /api/v1/alertas` | lectura | `{ alerts }`: abiertas, primero las críticas; cada una con `key` estable, `kind`, `level`, `href` y, en las de protección, `fixes` (los comandos) |
 | `GET /api/v1/pendientes` | lectura | `{ pending }`: proyectos a los que les falta información y qué |
 | `GET /api/v1/agenda` | lectura | `{ events, errors? }`. `desde`, `hasta` (AAAA-MM-DD, días de Europe/Madrid, ambos incluidos, como mucho 62), `cliente`; por defecto, 14 días desde ahora. Un día que no existe (2026-02-31) da 400 |
 | `GET /api/v1/presupuestos` | presupuestos | `{ quotes }`. Filtros: `cliente`, `estado` (DRAFT, SENT, ACCEPTED, REJECTED, EXPIRED) |
@@ -83,6 +83,24 @@ Nunca incluyen IPs, direcciones SSH, rutas de clave, tokens ni secretos (`src/li
 | `GET /api/v1/presupuestos/{id}/docx` | presupuestos | Word editable, por id o número |
 | `POST /api/v1/presupuestos` | presupuestos | Crea un **borrador** con el siguiente número del año: `201 { id, number, status: "DRAFT" }` |
 | `GET /api/v1/tarifas` | presupuestos | `{ rates }`: tarifas en uso, precio sin IVA en euros |
+
+### Alertas: formatos para quien las vigila
+
+Cada alerta lleva `key` (estable: el mismo aviso, la misma clave), `kind` (`web`, `ssl`, `server`, `patches`, `deps`), `level` (`critical`, `warning`), `title`, `detail`, `href` y `at`. Las de protección de servidor (`server-checks-{id}`) llevan además `fixes`: una entrada `{ detail, fix }` por comprobación sin hacer, con el comando para arreglarla.
+
+Claves por área:
+
+| Clave | Significa | Nivel |
+|---|---|---|
+| `web-down-{id}`, `web-slow-{id}` | Web caída o lenta | caídas críticas, lentas aviso |
+| `ssl-{id}` | Certificado que caduca (≤14 días) o ya caducado | aviso, crítico a ≤3 días |
+| `server-red-{id}`, `server-grey-{id}` | Servidor en rojo o sin datos | crítico |
+| `server-checks-{id}` | Protección incompleta (con `fixes`) | aviso |
+| `patches-{id}`, `reboot-{id}` | Parches de seguridad / reinicio pendientes | aviso |
+| `deps-{id}` | Vulnerabilidades de dependencias: paquetes y si alguna es crítica | aviso, crítico si hay alguna |
+| `audit-error-{id}`, `audit-stale-{id}` | Auditoría fallada o sin hacer en 3 días | aviso |
+
+Flujo recomendado para una app que actúe sobre ellos (p. ej. AgoraOne): sondear `/api/v1/alertas` a intervalos, guardar las `key` ya avisadas y, cuando aparezca una nueva, generar la acción y avisar al usuario. En `server-checks-{id}`, ejecutar o proponer los comandos de `fixes`; en `deps-{id}`, los paquetes están en `detail` y la auditoría propia del proyecto (`npm audit`…) da el resto. Para el detalle completo del servidor, `GET /api/v1/servidores/{id}` devuelve `checks[]` (con `fix`) y `protection: { done, total, level }`.
 
 `POST /api/v1/presupuestos` usa el mismo esquema que la herramienta `create_quote` del MCP
 (`createQuoteSchema` en `src/lib/api/quotes.ts`): `client` (id o nombre exacto), `title`, `items`
