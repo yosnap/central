@@ -2,7 +2,9 @@
 import Link from 'next/link'
 import { Area, CartesianGrid, ComposedChart, Legend, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { Card, Table } from '@/components/ui'
-import { RANGOS, type Proceso, type Rango, type Punto } from '@/lib/servers/metrics-types'
+import { cn } from '@/components/ui/cn'
+import { CPU_ALTO } from '@/lib/servers/containers-filter'
+import { RANGOS, type ConsumoServicio, type Rango, type Punto } from '@/lib/servers/metrics-types'
 
 const RANGO_LABEL: Record<Rango, string> = { '24h': '24 h', '7d': '7 días', '14d': '14 días', '30d': '30 días' }
 
@@ -13,9 +15,8 @@ const fmtEje = (iso: string, rango: Rango) => {
 }
 const fmtDetalle = (iso: string) => new Date(iso).toLocaleString('es-ES', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' })
 
-/** Gráficas de rendimiento del servidor: CPU y memoria por periodo, y los procesos que más consumieron en él. */
-export function MetricsCard({ rango, puntos, procesos }: { rango: Rango; puntos: Punto[]; procesos: Proceso[] | null }) {
-  const hayProcesos = procesos?.length
+/** Gráficas de rendimiento del servidor: CPU y memoria por periodo, y los servicios que más consumen ahora mismo. */
+export function MetricsCard({ rango, puntos, servicios }: { rango: Rango; puntos: Punto[]; servicios: ConsumoServicio[] | null }) {
   return (
     <Card
       title="Rendimiento"
@@ -59,24 +60,22 @@ export function MetricsCard({ rango, puntos, procesos }: { rango: Rango; puntos:
             </ResponsiveContainer>
           </div>
           <div className="mt-4">
-            {hayProcesos ? (
+            {servicios && servicios.length > 0 ? (
               <>
-                <h3 className="mb-2 text-sm font-medium">Los procesos que más han consumido en el periodo</h3>
-                <Table head={['Proceso', 'CPU media', 'Memoria media', 'Aparece en']}>
-                  {procesos!.map((p) => (
-                    <tr key={p.name}>
-                      <td className="font-mono text-sm">{p.name}</td>
-                      <td className="num">{p.cpu}%</td>
-                      <td className="num">{p.mem}%</td>
-                      <td className="num text-muted">{p.n} {p.n === 1 ? 'lectura' : 'lecturas'}</td>
+                <h3 className="mb-2 text-sm font-medium">Los servicios que más consumen ahora mismo</h3>
+                <Table head={['Servicio', 'CPU', 'Memoria']}>
+                  {servicios.map((s) => (
+                    <tr key={s.name}>
+                      <td className="max-w-64 truncate font-mono text-sm" title={s.name}>{s.name}</td>
+                      <td className={cn('num', s.cpu >= CPU_ALTO && 'font-medium text-bad')}>{s.cpu.toFixed(1)}%</td>
+                      <td className="num">{s.mem.toFixed(1)}%</td>
                     </tr>
                   ))}
                 </Table>
+                <p className="mt-2 text-xs text-muted">La última lectura de root («Actualizar» arriba); se actualiza con cada lectura.</p>
               </>
-            ) : procesos === null ? (
-              <p className="text-sm text-muted">Con 14 y 30 días no hay detalle de procesos: usa 24 h o 7 días.</p>
             ) : (
-              <p className="text-sm text-muted">Sin procesos todavía: llegan cuando el servidor reciba el script v4 («Actualizar» arriba).</p>
+              <p className="text-sm text-muted">Sin datos de consumo todavía: el script v7 («Actualizar» arriba) lo llena en la próxima lectura de root.</p>
             )}
           </div>
         </>

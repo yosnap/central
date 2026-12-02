@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.9 — 2/12/2026
+
+- Servidores: bajo la gráfica de rendimiento ahora salen **los servicios Docker que más consumen ahora mismo** (CPU % y memoria % por servicio, de la lectura de root) en lugar de los procesos del sistema, que era lo que se veía y no servía para saber qué contenedor comía recursos.
+
 ## 0.6.8 — 2/12/2026
 
 - Servidores: los filtros de la tabla de servicios Docker se rediseñan y filtran al instante sin navegar (antes cada filtro era un enlace y la página saltaba al inicio): búsqueda con icono, estado/tipo/proyecto como desplegables con su contador dentro («32 servicios»…) y el de consumo como conmutador «CPU ≥ 25 %»; a la derecha, el recuento «N de M servicios» y un «Limpiar» que aparece cuando hay filtros. Sin datos de consumo, el conmutador no sale.
