@@ -62,4 +62,22 @@ describe('servicios de Swarm: tareas puntuales y servicios caídos', () => {
     expect(t.services?.down).toEqual([])
     expect(t.services?.scaled).toEqual(['apagado'])
   })
+
+  test('los procesos que más consumen se leen de la sección «procesos» (el nombre va al final)', () => {
+    const texto = [
+      '### version', '4',
+      '### version_root', '6',
+      '### procesos',
+      '12.3 4.5 node',
+      '2.1 1.0 traefik',
+      '40.0 8.0 bloom_mcp-migrate',
+      '### fin_root', 'omitidos 0',
+    ].join('\n')
+    const r = interpret(texto)
+    expect(r.processes).toEqual([
+      { name: 'node', cpu: 12.3, mem: 4.5 },
+      { name: 'traefik', cpu: 2.1, mem: 1 },
+      { name: 'bloom_mcp-migrate', cpu: 40, mem: 8 },
+    ])
+  })
 })

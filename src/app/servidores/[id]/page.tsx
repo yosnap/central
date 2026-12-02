@@ -7,6 +7,7 @@ import { deleteServer, readServerNow, updateServerField } from '@/lib/server-act
 import { visibleStatus } from '@/lib/servers/collect'
 import { linkOptions } from '@/lib/servers/link'
 import { ROOT_SCRIPT_VERSION } from '@/lib/servers/parse'
+import { metricas, RANGOS, type Rango } from '@/lib/servers/metrics'
 import type { Snapshot } from '@/lib/servers/snapshot'
 import { ConnectionNotice, InstallJobNotice } from '@/components/servers/connection-notice'
 import { isRemote } from '@/lib/worker'
@@ -16,6 +17,7 @@ import { ContainersCard } from '@/components/servers/containers-card'
 import { PanelWatch } from '@/components/servers/panel-watch'
 import { ProtectionCard } from '@/components/servers/protection-card'
 import { ServerCards } from '@/components/servers/server-cards'
+import { MetricsCard } from '@/components/servers/metrics-card'
 import { ServerDetails } from '@/components/servers/server-details'
 import { ActionForm, ButtonLink, Card, ConfirmAction, InlineField, Notice, PageTitle, Pill, SubmitButton, TITLE, Table } from '@/components/ui'
 import { LEVEL_LABEL, LEVEL_TONE, ago, fmtDateTime } from '@/lib/format'
@@ -23,9 +25,11 @@ import { Brand, BrandLogo } from '@/components/brand-logo'
 
 export const dynamic = 'force-dynamic'
 
-export default async function ServerPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function ServerPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ rango?: string }> }) {
   await requireSession()
   const { id } = await params
+  const sp = await searchParams
+  const rango: Rango = (RANGOS as readonly string[]).includes(sp.rango ?? '') ? (sp.rango as Rango) : '7d'
   const s = await prisma.server.findUnique({
     where: { id },
     include: {
@@ -39,6 +43,7 @@ export default async function ServerPage({ params }: { params: Promise<{ id: str
   if (!s) notFound()
   const options = await linkOptions()
   const snap = s.snapshot as Snapshot | null
+  const { puntos, procesos } = await metricas(s.id, rango)
   const level = visibleStatus(s)
   const panelSite = s.websites[0]
   const panelStatus = panelSite?.monitored ? panelSite.kumaStatus ?? panelSite.lastStatus : null
@@ -74,6 +79,9 @@ export default async function ServerPage({ params }: { params: Promise<{ id: str
         </Notice>
       )}
       {snap ? <ServerCards snap={snap} /> : <Card title="Sin lectura todavía"><p className="text-muted">Central aún no ha podido leer este servidor.</p></Card>}
+      <div className="mt-6">
+        <MetricsCard rango={rango} puntos={puntos} procesos={procesos} />
+      </div>
       <div className="mt-6">
         <ContainersCard containers={s.containers} options={options} />
       </div>

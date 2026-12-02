@@ -16,12 +16,16 @@ VIGILANTE=$!
 trap 'kill $VIGILANTE 2>/dev/null' EXIT
 
 echo "### version"
-echo 3                                             # 3 = 2 + las secciones opcionales del final (correo, espera)
+echo 4                                             # 3 = 2 + las secciones opcionales del final (correo, espera); 4 = + procesos que más consumen
 
 echo "### sistema"
 t cat /proc/loadavg
 t nproc
 t cut -d' ' -f1 /proc/uptime
+
+echo "### procesos"
+# Los que más CPU consumían en ese momento; el nombre va al final porque puede llevar espacios
+t ps -eo pcpu=,pmem=,comm= --sort=-pcpu | head -n 8
 
 echo "### memoria"
 t free -b | awk '/^Mem:/{print $2, $7}'            # total disponible
