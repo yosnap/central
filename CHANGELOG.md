@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.8 — 2/12/2026
+
+- Servidores: los filtros de la tabla de servicios Docker se rediseñan y filtran al instante sin navegar (antes cada filtro era un enlace y la página saltaba al inicio): búsqueda con icono, estado/tipo/proyecto como desplegables con su contador dentro («32 servicios»…) y el de consumo como conmutador «CPU ≥ 25 %»; a la derecha, el recuento «N de M servicios» y un «Limpiar» que aparece cuando hay filtros. Sin datos de consumo, el conmutador no sale.
+
 ## 0.6.7 — 2/12/2026
 
 - Servidores: gráficas de rendimiento en la ficha (CPU y memoria, periodos de 24 h, 7, 14 y 30 días; los procesos que más han consumido en el periodo con 24 h y 7 d). `recoger.sh` pasa a la v4 (procesos) y `recoger-root.sh` a la v7 (consumo por contenedor).
