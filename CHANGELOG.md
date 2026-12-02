@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.6 — 2026-11-22
+
+- Servidores, servicios Docker: los Swarm escalados a cero a propósito (0/0) salen «Sin réplicas» y dejan de contar como parados ni como «sin proyecto»; los caídos enseñan el motivo que da Docker (imagen no encontrada, despliegue fallado…) y las tareas puntuales (migraciones, builds) salen etiquetadas. Al enlazar contenedores al proyecto ya no se duplican los servicios, y `dominio.com` y similares no se guardan como dominios. El mantenimiento distingue lo «pendiente» de lo «en espera».
+- Una migración que terminó bien (0/1 con la última tarea «Complete») sale «Completada» y no cuenta como caída: antes no se reconocía porque Docker avisa el estado con marca de tiempo («Complete 38 hours ago») y el servidor se quedaba en rojo (afecta a `bloom_mcp-migrate`).
+- «Vigilar panel» que parecía no guardarse: dos servidores compartían la misma URL de panel y la web del panel (única por URL) se mudaba de servidor con cada interruptor. `matchContainers` ya no asigna una URL de panel que ya sea la de otro servidor, y la ficha tolera lecturas guardadas con versiones anteriores del código.
+- Alertas para apps conectadas (AgoraOne): las de protección de servidor llevan los comandos de arreglo (`fixes`) en la propia alerta, para actuar sin pedir la ficha del servidor. Documentados los formatos de alertas y el flujo de sondeo en [docs/API.md](docs/API.md#alertas-formatos-para-quien-las-vigila).
+
 ## 0.6.5 — 2026-11-19
 
 - Windows: el escáner junta un repositorio con su carpeta hermana (`<repo>-<algo>`) aunque una ruta llegue con `C:` y la otra con `c:`.
