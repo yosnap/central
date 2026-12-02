@@ -108,7 +108,9 @@ function services(swarm: string[], containers: string[]): Service[] {
     const completed = rep.includes('completed')
     const down = r[1] !== r[2] && !completed
     out.push({
-      name: name.slice(0, 64), kind: 'swarm', ok: !down, scaled: r[2] === '0' && r[1] === '0' && !completed, done: completed && down,
+      name: name.slice(0, 64), kind: 'swarm', ok: !down, scaled: r[2] === '0' && r[1] === '0' && !completed,
+      // tarea puntual que terminó bien (0/1 o 1/1 «(completed)»): ni caída ni en marcha
+      done: completed,
       detail: rep.trim().slice(0, 16), running: Number(r[1]), desired: Number(r[2]),
       // el estado y el motivo de la última tarea, solo si el servicio debe estar en marcha y no está
       reason: down ? (msg.trim().slice(0, 100) || last.trim().slice(0, 60) || null) : null, job: false,

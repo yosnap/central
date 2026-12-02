@@ -1,0 +1,57 @@
+import { describe, expect, test } from 'bun:test'
+import { cards, type Ctx } from './status'
+import { interpret } from './parse'
+
+const ctx: Ctx = { webs: [], exposed: [], knownIps: [], sshPort: 22, allowMail: false }
+
+/** Salida del script como la ve el parseador: secciones «### nombre» con sus líneas. */
+const lectura = (lineasServicios: string[]) =>
+  [
+    '### version', '3',
+    '### version_root', '6',
+    '### servicios', ...lineasServicios,
+    '### fin_root', 'omitidos 0',
+  ].join('\n')
+
+describe('servicios de Swarm: tareas puntuales y servicios caídos', () => {
+  test('una migración que terminó bien (0/1 completed) no es caída: está completada', () => {
+    const r = interpret(lectura([
+      'bloom_mcp-migrate\t0/1 (completed)\t',
+      'web_api\t2/2\t',
+    ]))
+    const m = r.services?.find((s) => s.name === 'bloom_mcp-migrate')
+    expect(m).toBeDefined()
+    expect(m!.ok).toBe(true)
+    expect(m!.done).toBe(true)
+    expect(m!.scaled).toBe(false)
+    expect(m!.reason).toBeNull()
+    const t = cards(r, ctx)
+    expect(t.services?.down).toEqual([])
+    expect(t.services?.level).toBe('green')
+  })
+
+  test('un replicated-job completado (1/1 completed) también está completado', () => {
+    const r = interpret(lectura(['job_web\t1/1 (completed)\t']))
+    expect(r.services?.[0].done).toBe(true)
+    expect(r.services?.[0].ok).toBe(true)
+  })
+
+  test('un 0/1 sin completar sigue caído, con el motivo de la última tarea', () => {
+    const r = interpret(lectura(['roto\t0/1\tFailed 5 minutes ago\timage not found']))
+    const s = r.services?.[0]
+    expect(s?.ok).toBe(false)
+    expect(s?.done).toBe(false)
+    expect(s?.reason).toBe('image not found')
+    const t = cards(r, ctx)
+    expect(t.services?.down).toEqual(['roto'])
+    expect(t.services?.level).toBe('red')
+  })
+
+  test('un 0/0 sigue escalado a cero, sin contar como caído', () => {
+    const r = interpret(lectura(['apagado\t0/0\t']))
+    expect(r.services?.[0].scaled).toBe(true)
+    const t = cards(r, ctx)
+    expect(t.services?.down).toEqual([])
+    expect(t.services?.scaled).toEqual(['apagado'])
+  })
+})
