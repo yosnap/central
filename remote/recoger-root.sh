@@ -34,7 +34,7 @@ if [ "$(t docker info --format '{{.Swarm.ControlAvailable}}')" = "true" ]; then
     case "$r" in
       0/0*|*completed*) ;;
       0/*)
-        linea=$(t docker service ps --format '{{.CurrentState}}|{{.Message}}' "$n" | head -n 1)
+        linea=$(t docker service ps --format '{{.CurrentState}}|{{.Error}}' "$n" | head -n 1)
         last=${linea%%|*}; msg=${linea#*|}
         # «Complete 38 hours ago»: el estado de la tarea lleva su marca de tiempo, así que se compara la primera palabra
         if [ "${last%% *}" = "Complete" ] && [ -z "$(t docker service ps -q --filter desired-state=running "$n")" ]; then r="$r (completed)"; msg=''; fi
