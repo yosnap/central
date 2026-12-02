@@ -43,7 +43,11 @@ export default async function ServerPage({ params, searchParams }: { params: Pro
   if (!s) notFound()
   const options = await linkOptions()
   const snap = s.snapshot as Snapshot | null
-  const { puntos, procesos } = await metricas(s.id, rango)
+  const puntos = await metricas(s.id, rango)
+  const consume = snap?.consume ?? null
+  const servicios = consume
+    ? Object.entries(consume).map(([name, v]) => ({ name, ...v })).sort((a, b) => b.cpu - a.cpu).slice(0, 10)
+    : null
   const level = visibleStatus(s)
   const panelSite = s.websites[0]
   const panelStatus = panelSite?.monitored ? panelSite.kumaStatus ?? panelSite.lastStatus : null
@@ -80,7 +84,7 @@ export default async function ServerPage({ params, searchParams }: { params: Pro
       )}
       {snap ? <ServerCards snap={snap} /> : <Card title="Sin lectura todavía"><p className="text-muted">Central aún no ha podido leer este servidor.</p></Card>}
       <div className="mt-6">
-        <MetricsCard rango={rango} puntos={puntos} procesos={procesos} />
+        <MetricsCard rango={rango} puntos={puntos} servicios={servicios} />
       </div>
       <div className="mt-6">
         <ContainersCard containers={s.containers} options={options} consume={snap?.consume} />
