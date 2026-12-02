@@ -730,6 +730,7 @@ model ServerSample {
   sessions      Int?
   attempts      Int?     // intentos de acceso SSH en la última hora
   exposed       Int[]    // puertos alcanzables desde fuera
+  top           Json?    // procesos que más consumían en ese momento: [{name, cpu, mem}]
   status        String
 
   @@index([serverId, at])

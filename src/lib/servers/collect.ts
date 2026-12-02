@@ -123,6 +123,7 @@ export async function readServer(server: Server) {
       serverId: server.id, at: now, status: global,
       cpu: r.cpu?.pct, load: r.cpu?.load, mem: (t.memory?.pct as number) ?? null, disk: (t.disk?.pct as number) ?? null,
       servicesOk: services?.ok, servicesTotal: services?.total, sessions: r.sessions?.length, attempts: r.attempts?.hour, exposed: exposed ?? [],
+      top: r.processes && r.processes.length ? (r.processes as unknown as Prisma.InputJsonValue) : undefined,
     },
   })
   await aggregateHour(server.id, now)

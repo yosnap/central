@@ -51,7 +51,7 @@ Tres piezas:
 ## 1. Cómo se recoge (modelo infobar, sin agente)
 
 - No se instala ningún agente que envíe datos. Central entra cada pocos minutos por **SSH como el usuario `infobar`** con una clave propia. Esa clave **solo puede ejecutar** `/usr/local/bin/infobar-recoger` (`restrict,command=` en `authorized_keys`).
-- `infobar-recoger` (`recoger.sh`) solo lee y devuelve secciones `### nombre`: sistema, memoria, disco, sesiones, puertos, intentos de acceso SSH, actualizaciones y bastionado.
+- `infobar-recoger` (`recoger.sh` versión 4) solo lee y devuelve secciones `### nombre`: sistema, procesos que más consumen, memoria, disco, sesiones, puertos, intentos de acceso SSH, actualizaciones y bastionado.
 - Lo que necesita root (servicios de Docker/Swarm, contenedores, fail2ban, configuración efectiva de sshd, cortafuegos) lo lee `recoger-root.sh`, único programa permitido con `sudo` y sin argumentos.
 - Desde fuera (desde Central) se miden además las webs y **qué puertos se alcanzan de verdad desde Internet**, porque desde dentro no se ve el cortafuegos del proveedor.
 - Ritmo: cada 5 min; si un servidor está en ámbar o rojo pasa a **modo incidencia** y se revisa cada minuto.
@@ -59,7 +59,7 @@ Tres piezas:
 
 ### Reutilizar lo de CostGuard
 
-Se usan **los mismos scripts remotos** de infobar, copiados en `remote/` (`alta-servidor.sh`, `instalar-en-servidor.sh`, `recoger.sh` versión 3, `recoger-root.sh` versión 2, `cerrar-puerto-docker.sh`, `desinstalar-del-servidor.sh`) y el mismo usuario `infobar`. `bastionar-servidor.sh` es propio de Central: deja de una vez la protección básica (claves de root, sshd sin contraseñas, fail2ban, ufw con las redes de docker, sudo de cloud-init apartado y los puertos de docker que se le pasen cerrados); el modo de lanzarlo desde el Mac está en su cabecera. Un servidor ya instalado para CostGuard no hay que reinstalarlo: Central usa la clave `~/.ssh/infobar_ed25519` del Mac y el `known_hosts` normal.
+Se usan **los mismos scripts remotos** de infobar, copiados en `remote/` (`alta-servidor.sh`, `instalar-en-servidor.sh`, `recoger.sh` versión 4, `recoger-root.sh` versión 6, `cerrar-puerto-docker.sh`, `desinstalar-del-servidor.sh`) y el mismo usuario `infobar`. `bastionar-servidor.sh` es propio de Central: deja de una vez la protección básica (claves de root, sshd sin contraseñas, fail2ban, ufw con las redes de docker, sudo de cloud-init apartado y los puertos de docker que se le pasen cerrados); el modo de lanzarlo desde el Mac está en su cabecera. Un servidor ya instalado para CostGuard no hay que reinstalarlo: Central usa la clave `~/.ssh/infobar_ed25519` del Mac y el `known_hosts` normal.
 
 Decidido (opción A): Central implementa en TypeScript el lado del Mac (`src/lib/servers/`: `ssh.ts`, `parse.ts`, `status.ts`, `external.ts`, `collect.ts`, `match.ts`, `register.ts`) con las mismas reglas y umbrales; la especificación de referencia está en `plans/reports/scout-261026-1303-referencia-costguard-servidores.md`. `alta-servidor.sh` registra en Central (`bun scripts/servidores.ts registrar`), no en CostGuard.
 
@@ -89,6 +89,8 @@ Nunca se copian claves privadas al repo ni a la BD: Central guarda la **ruta** d
 
 Gris = dato viejo (más de 3 ciclos sin leer), con el motivo (`timeout`, `red`, `autenticacion`, `clave de host no confiada`).
 
+**Rendimiento** (tras las tarjetas): gráficas de CPU y memoria con periodo a elegir (24 h, 7, 14 y 30 días; `?rango=` en la URL). Con 24 h y 7 días usa las muestras de cada lectura (cada ~5 min, se conservan 7 días) y añade «los procesos que más han consumido en el periodo» (media de CPU y memoria por proceso; salen de la sección `procesos` del script v4, así que no hay hasta que el servidor lo reciba). Con 14 y 30 usa los agregados por hora (90 días): media de CPU, su pico y el pico de memoria. El historial empieza con la versión que lo introdujo: no hay datos previos que recuperar (`src/lib/servers/metrics.ts`).
+
 Las 13 comprobaciones de protección (las 12 de la guía más «sin reinicio pendiente», como en el código de CostGuard) y sus arreglos son las de `guia-servidores.md` de CostGuard (SSH sin contraseña, sin login interactivo, root sin contraseña, fail2ban, ufw, solo 22/80/443, parches automáticos, sin parches pendientes, sin reinicio pendiente, sudo con contraseña, solo root con UID 0, NTP).
 
 ---
@@ -106,7 +108,7 @@ Las 13 comprobaciones de protección (las 12 de la guía más «sin reinicio pen
 
 ## 3b. Versiones y despliegues
 
-- `recoger-root.sh` versión 6 devuelve, por servicio de Swarm o contenedor, su imagen, sus dominios, su arranque (`StartedAt`, o `UpdatedAt` del servicio de Swarm), la versión de su imagen (`org.opencontainers.image.version`), el motivo de Docker cuando está caído (estado y `Message` de la última tarea: imagen no encontrada, despliegue fallado…) y su política de reinicio para distinguir tareas puntuales (migraciones con `on-failure`) de servicios de larga duración. La ficha del servidor ofrece «Actualizar» si tiene una versión anterior; se instala desde Central con usuario y contraseña (no se guarda) o desde `remote/alta-servidor.sh`.
+- `recoger-root.sh` versión 6 devuelve, por servicio de Swarm o contenedor, su imagen, sus dominios, su arranque (`StartedAt`, o `UpdatedAt` del servicio de Swarm), la versión de su imagen (`org.opencontainers.image.version`), el motivo de Docker cuando está caído (estado y `Error` de la última tarea: imagen no encontrada, despliegue fallado…) y su política de reinicio para distinguir tareas puntuales (migraciones con `on-failure`) de servicios de larga duración. La ficha del servidor ofrece «Actualizar» si tiene una versión anterior; se instala desde Central con usuario y contraseña (no se guarda) o desde `remote/alta-servidor.sh`.
 - **Despliegue** (`Deployment`): si el arranque de un contenedor cambia entre dos lecturas, Central guarda fecha, imagen, versión anterior y nueva, y lee al momento la versión de su servicio. Se ven en las fichas del proyecto y del servidor (se guardan un año).
 - **Versión de cada servicio** (`src/lib/deploy-version.ts`): la ruta de versión de su web (la escrita o una encontrada sola entre `/api/version`, `/version`, `/api/health`, `/health`, `/version.json`, `/api/status`, como mucho una vez al día), si no la versión de la imagen de su contenedor, y si no la etiqueta de la imagen cuando parece una versión. Se lee en cada comprobación de webs, tras cada despliegue y al enlazar un contenedor; la del servicio de producción es `Project.deployedVersion`.
 

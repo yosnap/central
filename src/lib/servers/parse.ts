@@ -8,7 +8,7 @@
 export const ROOT_SCRIPT_VERSION = 6
 
 const SECTIONS = new Set([
-  'version', 'sistema', 'memoria', 'disco', 'sesiones', 'puertos', 'intentos', 'actualizaciones', 'bastionado',
+  'version', 'sistema', 'procesos', 'memoria', 'disco', 'sesiones', 'puertos', 'intentos', 'actualizaciones', 'bastionado',
   'version_root', 'servicios', 'contenedores', 'bastionado_root', 'fail2ban', 'inventario', 'webs', 'servicios_detalle', 'fin_root', 'correo', 'espera',
 ])
 const ROOT_SECTIONS = ['servicios', 'contenedores', 'bastionado_root', 'fail2ban', 'inventario', 'webs', 'servicios_detalle']
@@ -85,6 +85,8 @@ export type Reading = {
   memory?: { total: number; used: number }
   disk?: { total: number; used: number }
   sessions?: { user: string; from: string }[]
+  /** Los procesos que más CPU consumían en ese momento (recoger v4): nombre al final, puede llevar espacios. */
+  processes?: { name: string; cpu: number; mem: number }[]
   ports?: number[]
   attempts?: { total: number; hour: number; ips: { ip: string; n: number }[]; trusted: boolean } | null // null = sin fuente
   updates?: { pending: number; reboot: boolean; held: number }
@@ -202,6 +204,15 @@ export function interpret(text: string): Reading {
   const k = (sec.disco ?? [''])[0].split(/\s+/).filter(Boolean)
   if (k.length === 2) d.disk = { total: num(k[0]), used: num(k[1]) }
   if (sec.sesiones) d.sessions = sec.sesiones.filter((l) => l.trim()).map((l) => ({ user: l.split(/\s+/)[0].slice(0, 32), from: (l.match(/\(([^)]*)\)/)?.[1] ?? '').slice(0, 64) }))
+  if (sec.procesos) {
+    const p = sec.procesos
+      .map((l) => {
+        const x = l.trim().split(/\s+/)
+        return x.length >= 3 ? { name: x.slice(2).join(' ').slice(0, 64), cpu: num(x[0]), mem: num(x[1]) } : null
+      })
+      .filter((x): x is { name: string; cpu: number; mem: number } => x !== null && x.name !== '')
+    if (p.length) d.processes = p.slice(0, 8)
+  }
   if (sec.puertos) d.ports = [...new Set(sec.puertos.join(' ').split(/\s+/).filter((p) => /^\d+$/.test(p)).map(Number).filter((p) => p > 0 && p < 65536))].sort((a, b) => a - b)
   if (sec.intentos && framed.has('intentos')) d.attempts = attempts(sec.intentos)
   const a = sec.actualizaciones ?? []
