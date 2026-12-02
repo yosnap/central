@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.7 — 2/12/2026
+
+- Servidores: gráficas de rendimiento en la ficha (CPU y memoria, periodos de 24 h, 7, 14 y 30 días; los procesos que más han consumido en el periodo con 24 h y 7 d). `recoger.sh` pasa a la v4 (procesos) y `recoger-root.sh` a la v7 (consumo por contenedor).
+- Servidores: la tabla de servicios Docker se filtra por estado, tipo, proyecto, consumo (CPU ≥ 25 %) y texto, con chips que llevan su contador, combinables y en la URL.
+
 ## 0.6.6 — 2026-11-22
 
 - Servidores, servicios Docker: los Swarm escalados a cero a propósito (0/0) salen «Sin réplicas» y dejan de contar como parados ni como «sin proyecto»; los caídos enseñan el motivo que da Docker (imagen no encontrada, despliegue fallado…) y las tareas puntuales (migraciones, builds) salen etiquetadas. Al enlazar contenedores al proyecto ya no se duplican los servicios, y `dominio.com` y similares no se guardan como dominios. El mantenimiento distingue lo «pendiente» de lo «en espera».

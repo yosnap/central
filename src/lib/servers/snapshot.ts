@@ -22,6 +22,8 @@ export type Snapshot = {
   domains: string[] | null
   fail2ban: Reading['fail2ban'] | null
   protection: { done: number; total: number; level: Level }
+  /** CPU y memoria de cada servicio (recoger-root v7), por nombre de servicio/contenedor. */
+  consume?: Record<string, { cpu: number; mem: number }>
   cards: Partial<{
     cpu: CardBase & { pct: number }
     memory: CardBase & { pct: number }

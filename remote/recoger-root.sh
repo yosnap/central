@@ -21,7 +21,7 @@ t() {
 }
 
 echo "### version_root"
-echo 6                                             # 3 = 2 + servicios_detalle (imagen y dominios); 4 = + arranque y versión de cada servicio; 5 = tareas puntuales completadas; 6 = motivo de los caídos y detección de tareas puntuales (restart on-failure)
+echo 7                                             # 3 = 2 + servicios_detalle (imagen y dominios); 4 = + arranque y versión de cada servicio; 5 = tareas puntuales completadas; 6 = motivo de los caídos y detección de tareas puntuales (restart on-failure); 7 = + consumo por contenedor (docker stats)
 
 echo "### servicios"
 # Dokploy y Easypanel despliegan servicios de Swarm; si el nodo no es manager, contenedores sueltos
@@ -47,6 +47,10 @@ fi
 
 echo "### contenedores"
 t docker ps -a --format '{{.Names}}\t{{.State}}\t{{.Status}}' | head -n 100
+
+echo "### consumo"
+# CPU y memoria por contenedor (docker stats mide durante 1 s); los de Swarm se llaman «servicio.1.…»
+t docker stats --no-stream --format '{{.Name}}\t{{.CPUPerc}}\t{{.MemPerc}}' | head -n 300
 
 echo "### bastionado_root"
 # configuracion EFECTIVA de sshd (sshd -T necesita root) y cortafuegos

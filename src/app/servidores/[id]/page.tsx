@@ -8,6 +8,7 @@ import { visibleStatus } from '@/lib/servers/collect'
 import { linkOptions } from '@/lib/servers/link'
 import { ROOT_SCRIPT_VERSION } from '@/lib/servers/parse'
 import { metricas, RANGOS, type Rango } from '@/lib/servers/metrics'
+import type { Filtrado } from '@/lib/servers/containers-filter'
 import type { Snapshot } from '@/lib/servers/snapshot'
 import { ConnectionNotice, InstallJobNotice } from '@/components/servers/connection-notice'
 import { isRemote } from '@/lib/worker'
@@ -25,11 +26,18 @@ import { Brand, BrandLogo } from '@/components/brand-logo'
 
 export const dynamic = 'force-dynamic'
 
-export default async function ServerPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ rango?: string }> }) {
+export default async function ServerPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ rango?: string; q?: string; estado?: string; tipo?: string; proyecto?: string; consumo?: string }> }) {
   await requireSession()
   const { id } = await params
   const sp = await searchParams
   const rango: Rango = (RANGOS as readonly string[]).includes(sp.rango ?? '') ? (sp.rango as Rango) : '7d'
+  const filtros: Filtrado = {
+    q: typeof sp.q === 'string' ? sp.q : null,
+    estado: typeof sp.estado === 'string' && ['down', 'ok', 'done', 'scaled'].includes(sp.estado) ? sp.estado : null,
+    tipo: typeof sp.tipo === 'string' ? sp.tipo : null,
+    proyecto: typeof sp.proyecto === 'string' ? sp.proyecto : null,
+    consumo: sp.consumo === 'alto' ? 'alto' : null,
+  }
   const s = await prisma.server.findUnique({
     where: { id },
     include: {
@@ -44,6 +52,10 @@ export default async function ServerPage({ params, searchParams }: { params: Pro
   const options = await linkOptions()
   const snap = s.snapshot as Snapshot | null
   const { puntos, procesos } = await metricas(s.id, rango)
+  const query = new URLSearchParams()
+  for (const [k, v] of Object.entries(filtros)) if (v) query.set(k, v)
+  query.set('rango', rango)
+  const basePath = `/servidores/${s.id}?${query.toString()}`
   const level = visibleStatus(s)
   const panelSite = s.websites[0]
   const panelStatus = panelSite?.monitored ? panelSite.kumaStatus ?? panelSite.lastStatus : null
@@ -80,10 +92,10 @@ export default async function ServerPage({ params, searchParams }: { params: Pro
       )}
       {snap ? <ServerCards snap={snap} /> : <Card title="Sin lectura todavía"><p className="text-muted">Central aún no ha podido leer este servidor.</p></Card>}
       <div className="mt-6">
-        <MetricsCard rango={rango} puntos={puntos} procesos={procesos} />
+        <MetricsCard basePath={basePath} rango={rango} puntos={puntos} procesos={procesos} />
       </div>
       <div className="mt-6">
-        <ContainersCard containers={s.containers} options={options} />
+        <ContainersCard containers={s.containers} options={options} consume={snap?.consume} filtros={filtros} basePath={`/servidores/${s.id}`} />
       </div>
       <div className="mt-6 grid gap-6 xl:grid-cols-2">
         <Card title="Proyectos que aloja" note="Se asignan en la ficha de cada proyecto, o solos si el proxy del servidor sirve su dominio.">

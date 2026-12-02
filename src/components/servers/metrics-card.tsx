@@ -13,8 +13,16 @@ const fmtEje = (iso: string, rango: Rango) => {
 }
 const fmtDetalle = (iso: string) => new Date(iso).toLocaleString('es-ES', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' })
 
+/** Cambia solo el rango y conserva el resto de parámetros (filtros de servicios, etc.). */
+function rangoHref(basePath: string, r: Rango) {
+  const [path, search] = basePath.split('?')
+  const p = new URLSearchParams(search ?? '')
+  p.set('rango', r)
+  return `${path}?${p.toString()}`
+}
+
 /** Gráficas de rendimiento del servidor: CPU y memoria por periodo, y los procesos que más consumieron en él. */
-export function MetricsCard({ rango, puntos, procesos }: { rango: Rango; puntos: Punto[]; procesos: Proceso[] | null }) {
+export function MetricsCard({ basePath, rango, puntos, procesos }: { basePath: string; rango: Rango; puntos: Punto[]; procesos: Proceso[] | null }) {
   const hayProcesos = procesos?.length
   return (
     <Card
@@ -23,7 +31,7 @@ export function MetricsCard({ rango, puntos, procesos }: { rango: Rango; puntos:
       action={
         <div className="flex gap-1" aria-label="Periodo">
           {RANGOS.map((r) => (
-            <Link key={r} href={`?rango=${r}`} className={`rounded-lg px-3 py-1.5 text-sm transition-colors ${r === rango ? 'bg-accent text-on-accent' : 'text-muted hover:bg-ground hover:text-ink'}`}>
+            <Link key={r} href={rangoHref(basePath, r)} className={`rounded-lg px-3 py-1.5 text-sm transition-colors ${r === rango ? 'bg-accent text-on-accent' : 'text-muted hover:bg-ground hover:text-ink'}`}>
               {RANGO_LABEL[r]}
             </Link>
           ))}
