@@ -45,5 +45,7 @@ export function roleOf(image: string | null | undefined, name: string): string {
   if (/(^|[_.-])hermes([_.-]|\d|$)/.test(n)) return 'agent'
   // por el nombre: «proyecto_db», «proyecto-redis-1»…
   if (/(^|[_.-])(db|database|pg)([_.-]|\d|$)/.test(name.toLowerCase())) return 'database'
+  // por el nombre: «bloom_bloommarbella-nextjs», «nextjs-1»… (las imágenes que construye Easypanel se descargan arriba)
+  if (/(^|[_.-])next(-?js)([_.-]|\d|$)/.test(n)) return 'app'
   return image || /[_-](web|app|api|front|backend)/.test(name.toLowerCase()) ? 'app' : 'other'
 }

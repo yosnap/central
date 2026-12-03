@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.10 — 3/12/2026
+
+- Servidores, servicios Docker: arreglados dos fallos del script de lectura que dejaban servicios sin imagen ni dominios. Uno grave: el campo de reinicio de los servicios de Swarm (`.Spec.RestartCondition`) no existe en Docker, así que `docker service inspect` fallaba para cada servicio y se perdía su imagen y sus dominios (afecta a los servidores con Swarm; por eso la app nextjs de Bloommarbella salía «Otro» sin dominios). El otro: Easypanel escribe las reglas del proxy con comillas dobles (`Host("…")`) y el script solo leía las comillas reversas de Dokploy; ahora lee ambas. Además la sección de detalle va antes en el script y con 8 s de presupuesto (en Colify, docker lento, antes no llegaba a terminar: 2 s eran pocos). `recoger-root.sh` pasa a la v8, ya instalada en los 8 servidores (con backup `recoger-root.bak-261203` en cada uno).
+- Un servicio «nextjs» por su nombre ahora sale «Aplicación» y no «Otro».
+
 ## 0.6.9 — 2/12/2026
 
 - Servidores: bajo la gráfica de rendimiento ahora salen **los servicios Docker que más consumen ahora mismo** (CPU % y memoria % por servicio, de la lectura de root) en lugar de los procesos del sistema, que era lo que se veía y no servía para saber qué contenedor comía recursos.

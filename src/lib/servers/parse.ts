@@ -5,7 +5,7 @@
  */
 
 /** Versión de recoger-root.sh en remote/: si el servidor tiene una anterior, la ficha ofrece actualizarla. */
-export const ROOT_SCRIPT_VERSION = 7
+export const ROOT_SCRIPT_VERSION = 8
 
 const SECTIONS = new Set([
   'version', 'sistema', 'procesos', 'memoria', 'disco', 'sesiones', 'puertos', 'intentos', 'actualizaciones', 'bastionado',
