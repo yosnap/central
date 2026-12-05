@@ -62,8 +62,8 @@ const TONES = {
 } as const
 export type Tone = keyof typeof TONES
 
-export function Pill({ tone = 'muted', children }: { tone?: Tone; children: ReactNode }) {
-  return <span className={cn('inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-sm font-medium', TONES[tone])}>{children}</span>
+export function Pill({ tone = 'muted', title, children }: { tone?: Tone; title?: string; children: ReactNode }) {
+  return <span title={title} className={cn('inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-sm font-medium', TONES[tone])}>{children}</span>
 }
 
 export const statusTone = (s: string): Tone => (s === 'ACTIVE' ? 'ok' : s === 'MAINTENANCE' ? 'accent' : s === 'DORMANT' ? 'warn' : 'muted')

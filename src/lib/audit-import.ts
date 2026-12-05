@@ -12,6 +12,15 @@ export const AUDIT_WHERE = {
   OR: [{ deployStatus: 'PRODUCTION' }, { environments: { has: 'production' } }, { services: { some: { environment: 'production' } } }],
 } satisfies Prisma.ProjectWhereInput
 
+/** Carpeta principal de un proyecto para auditarlo a demanda: cualquiera no excluido con carpeta, no solo los de producción. */
+export async function auditTargetFor(projectId: string): Promise<{ projectId: string; name: string; path: string }[]> {
+  const p = await prisma.project.findFirst({
+    where: { id: projectId, excluded: false, goneAt: null, status: { not: 'ARCHIVED' } },
+    select: { id: true, name: true, locations: { where: { kind: 'MAIN', missing: false }, select: { path: true }, take: 1 } },
+  })
+  return p?.locations[0] ? [{ projectId: p.id, name: p.name, path: p.locations[0].path }] : []
+}
+
 /** Carpeta principal de cada proyecto que se audita. */
 export async function auditTargets() {
   const projects = await prisma.project.findMany({
@@ -82,11 +91,11 @@ export async function importAudit(projectId: string, result: { findings: Finding
   await prisma.project.update({ where: { id: projectId }, data: { auditedAt: now, auditError: null } })
 }
 
-/** Auditoría completa en este Mac (modo local): cada proyecto en producción desde su carpeta principal. */
+/** Auditoría en este Mac (modo local): con ids, esos proyectos desde su carpeta principal (a demanda, aunque no estén en producción); sin ids, todos los de producción (auditoría diaria). */
 export async function runAudit(log: (msg: string) => void = () => {}, ids?: string[]) {
   const { auditDir } = await import('./audit')
   const { existsSync } = await import('node:fs')
-  const targets = (await auditTargets()).filter((t) => !ids || ids.includes(t.projectId))
+  const targets = ids?.length ? (await Promise.all(ids.map((id) => auditTargetFor(id)))).flat() : await auditTargets()
   for (const t of targets) {
     if (!existsSync(t.path)) { log(`${t.name}: la carpeta no está (¿disco desconectado?)`); continue }
     try {

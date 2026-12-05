@@ -48,7 +48,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
     },
   })
   if (!p) notFound()
-  const audited = !!(await prisma.project.count({ where: { id: p.id, ...AUDIT_WHERE } }))
+  // la tarjeta se muestra en producción y también en cualquiera ya auditado a demanda desde el listado
+  const audited = !!(await prisma.project.count({ where: { id: p.id, ...AUDIT_WHERE } })) || !!p.auditedAt
   const issues = projectIssues(p)
   const [clients, systems, websites, servers] = await Promise.all([clientsP, systemsP, websitesP, serversP])
   // tus servidores primero; después las plataformas; y cualquier otro se escribe a mano

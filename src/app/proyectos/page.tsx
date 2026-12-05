@@ -5,6 +5,7 @@ import { prisma } from '@/lib/prisma'
 import { requireSession } from '@/lib/session'
 import { ArrowLeft, EyeOff, Search } from 'lucide-react'
 import { includeProject } from '@/lib/project-actions'
+import { auditNow } from '@/lib/audit-actions'
 import { ActionForm, Button, ButtonLink, Card, Empty, SubmitButton, Input, PageTitle, Pill, Select, Table, statusTone, toOptions } from '@/components/ui'
 import { KIND_LABEL, PLATFORM_LABEL, STATUS_LABEL, TYPE_LABEL, ago } from '@/lib/format'
 import { OPEN_ADVISORY_WHERE, SITUATION_LABEL, projectSituation, situationFilter } from '@/lib/situation'
@@ -30,7 +31,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
     ...(sp.situacion ? situationFilter(sp.situacion) : {}),
   }
   const [projects, clients, counts, excludedCount] = await Promise.all([
-    prisma.project.findMany({ where, orderBy: { lastActivityAt: 'desc' }, include: { client: true, _count: { select: { locations: true } }, advisories: { where: OPEN_ADVISORY_WHERE, select: { severity: true } } } }),
+    prisma.project.findMany({ where, orderBy: { lastActivityAt: 'desc' }, include: { client: true, _count: { select: { locations: true } }, locations: { where: { kind: 'MAIN', missing: false }, select: { id: true }, take: 1 }, advisories: { where: OPEN_ADVISORY_WHERE, select: { severity: true } } } }),
     prisma.client.findMany({ orderBy: { name: 'asc' } }),
     prisma.project.groupBy({ by: ['kind'], where: { excluded: false }, _count: true }),
     prisma.project.count({ where: { excluded: true } }),
@@ -67,7 +68,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
         {projects.length === 0 ? (showExcluded && !hasFilters
           ? <Empty title="No hay proyectos excluidos">Excluye un proyecto desde su ficha para sacarlo de Central sin borrarlo.</Empty>
           : <Empty title="No hay proyectos con estos filtros">Prueba con otra búsqueda o limpia los filtros.</Empty>) : (
-        <Table head={['Proyecto', 'Qué es', 'Cliente', 'Estado', 'Situación', 'Versión', 'Stack', 'Último cambio', 'Sin commit', 'Ubic.', ...(showExcluded ? [''] : [])]}>
+        <Table head={['Proyecto', 'Qué es', 'Cliente', 'Estado', 'Situación', 'Versión', 'Stack', 'Último cambio', 'Sin commit', 'Ubic.', ...(showExcluded ? [''] : ['Auditar'])]}>
           {projects.map((p, i) => (
 
             <tr key={p.id}>
@@ -78,7 +79,8 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
               <td>
                 {(() => {
                   const s = situations[i]
-                  if (s.level === 'ok') return <Pill tone="muted">Al día</Pill>
+                  // sin auditar todavía y con carpeta que auditar: no es «al día», es «aún sin comprobar»
+                  if (s.level === 'ok') return p.auditedAt || !p.locations.length ? <Pill tone="muted">Al día</Pill> : <Pill tone="muted" title="Nunca se ha auditado; pulsa Auditar para comprobar sus dependencias">Sin auditar</Pill>
                   return (
                     <span title={s.reasons.join(' · ')}>
                       <Pill tone={s.level === 'critical' ? 'bad' : 'warn'}>{s.level === 'critical' ? `Crítica · ${s.critical}` : `Avisos · ${s.warnings}`}</Pill>
@@ -91,9 +93,16 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
               <td className="whitespace-nowrap text-muted">{ago(p.lastActivityAt)}</td>
               <td className={`num ${p.uncommitted ? 'text-warn' : 'text-muted'}`}>{p.uncommitted ?? '—'}</td>
               <td className="num text-muted">{p._count.locations}</td>
-              {showExcluded && (
+              {showExcluded ? (
                 <td className="text-right">
                   <ActionForm action={includeProject} success={`${p.name} vuelve a Central`}><input type="hidden" name="id" value={p.id} /><SubmitButton variant="secondary" size="sm">Volver a incluir</SubmitButton></ActionForm>
+                </td>
+              ) : (
+                <td className="text-right">
+                  <ActionForm action={auditNow} success={`Auditoría de ${p.name} hecha`}>
+                    <input type="hidden" name="id" value={p.id} />
+                    <SubmitButton variant="secondary" size="sm" pendingText="Auditando…">Auditar</SubmitButton>
+                  </ActionForm>
                 </td>
               )}
             </tr>
