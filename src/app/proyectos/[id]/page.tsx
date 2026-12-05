@@ -143,7 +143,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
               local={{ version: p.localVersion ?? p.version, branch: p.defaultBranch }}
               code={{ version: p.version, branch: mainBranch?.[0] ?? null }}
               staging={p.services.find((x) => x.environment === 'staging' && x.liveVersion)?.liveVersion ?? null}
-              production={p.deployedVersion} />
+              production={p.deployedVersion}
+              scannedAt={p.scannedAt} />
 
             <div className="flex flex-wrap items-center justify-between gap-4">
               <p className="text-base text-muted">Los servicios de cada entorno (web, base de datos, almacenamiento…) están en «Entornos», justo debajo.</p>
