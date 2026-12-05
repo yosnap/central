@@ -8,9 +8,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { z } from 'zod'
 import { prisma } from '../lib/prisma'
-import { searchMail } from '../lib/google'
 import { listClients } from '../lib/api/clients'
-import { agendaEvents } from '../lib/api/events'
 import { listPending } from '../lib/api/pending'
 import { PROJECT_KINDS, PROJECT_STATUSES, getProject, listProjects } from '../lib/api/projects'
 import { QUOTE_STATUSES, createQuote, createQuoteShape, getQuote, listQuotes } from '../lib/api/quotes'
@@ -149,41 +147,6 @@ server.registerTool('update_phase', {
   if (!p) return { content: [{ type: 'text', text: 'Fase no encontrada. Usa get_quote para ver sus fases.' }], isError: true }
   const updated = await updateQuotePhase(p.id, { status, dueDate: dueDate ? new Date(`${dueDate}T12:00:00Z`) : undefined })
   return text({ id: updated.id, name: updated.name, status: updated.status, dueDate: updated.dueDate, completedAt: updated.completedAt })
-})
-
-server.registerTool('search_messages', {
-  description: 'Busca correos. Por defecto en los guardados en Central (ligados a cliente o proyecto); con live=true busca también en Gmail con su sintaxis (from:, subject:, newer_than:7d…). Solo lectura.',
-  inputSchema: {
-    query: z.string().optional().describe('Texto a buscar (asunto, remitente o contenido); en live, sintaxis de Gmail'),
-    client: z.string().optional().describe('Nombre (o parte) del cliente, para los guardados'),
-    live: z.boolean().default(false),
-    limit: z.number().int().min(1).max(50).default(20),
-  },
-}, async ({ query, client, live, limit }) => {
-  const savedRows = await prisma.savedMessage.findMany({
-    where: {
-      ...(client ? { client: { name: { contains: client, mode: 'insensitive' } } } : {}),
-      ...(query ? { OR: ['subject', 'fromAddress', 'body', 'snippet'].map((f) => ({ [f]: { contains: query, mode: 'insensitive' } })) } : {}),
-    },
-    orderBy: { receivedAt: 'desc' }, take: limit, include: { client: { select: { name: true } }, project: { select: { name: true } } },
-  })
-  const saved = savedRows.map((m) => ({ id: m.id, from: m.fromAddress, subject: m.subject, date: m.receivedAt, client: m.client?.name, project: m.project?.name, snippet: m.snippet, body: m.body?.slice(0, 2000) }))
-  if (!live) return text({ saved })
-  const accounts = await prisma.integrationConnection.findMany({ where: { provider: 'GOOGLE' }, select: { id: true, account: true } })
-  const gmail = (await Promise.all(accounts.map((a) => searchMail(a.id, query || 'in:inbox', limit).then((r) => r.map((h) => ({ account: a.account, from: h.from, subject: h.subject, date: h.date, snippet: h.snippet }))).catch((e: Error) => [{ account: a.account, error: e.message }])))).flat()
-  return text({ saved, gmail })
-})
-
-server.registerTool('list_events', {
-  description: 'Eventos de la agenda (calendarios de Google elegidos en Ajustes) entre dos fechas, con el cliente o proyecto ligado. Por defecto, los próximos 14 días.',
-  inputSchema: {
-    from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
-    client: z.string().optional().describe('Solo los ligados a este cliente (nombre o parte)'),
-  },
-}, async ({ from, to, client }) => {
-  const start = from ? new Date(`${from}T00:00:00`) : new Date()
-  const end = to ? new Date(`${to}T23:59:59`) : new Date(start.getTime() + 14 * 864e5)
-  return text(await agendaEvents(start, end, client))
 })
 
 await server.connect(new StdioServerTransport())

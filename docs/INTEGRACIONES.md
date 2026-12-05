@@ -52,15 +52,6 @@ Central guarda el `id` que devuelve sn4p.dev en `PortfolioEntry.externalId` para
 
 ---
 
-## 2b. Google: correo y agenda *(hecho)*
-
-- **Cliente OAuth** de Google Cloud (tipo «Aplicación web», URI de redirección `<origen>/api/google/callback`): el ID y el secreto se pegan en Ajustes › Google y se guardan cifrados (`IntegrationConnection` `GOOGLE_APP`). Ajustes muestra los pasos.
-- **Cuentas**: cada cuenta conectada (Sn4p, iServisat, Codeia…) es una `IntegrationConnection` `GOOGLE` con su correo, los tokens cifrados (se renuevan solos) y los calendarios elegidos con el nombre con que se ven (`config.calendars`). Permisos: `gmail.readonly`, `calendar.readonly`, `calendar.events`.
-- **Correo** (`/correo`): búsqueda con la sintaxis de Gmail en todas las cuentas, lectura del mensaje y «Guardar» ligado a cliente o proyecto (sugerido por el remitente). Central nunca envía correo.
-- **Agenda** (`/agenda`): eventos de los calendarios elegidos agrupados por día, crear eventos y ligarlos a cliente o proyecto (sugerido por los asistentes).
-- Mientras la app de Google esté «en pruebas», Google caduca el permiso a los 7 días: publícala (uso propio, sin verificación) o usa el tipo «Interno» si todas las cuentas son del mismo Workspace.
-- Código: `src/lib/google.ts` (OAuth, Gmail y Calendar con fetch, sin librerías), `src/lib/agenda.ts`.
-
 ## 3. Vídeos y marketing
 
 ### Canales (Ajustes) *(hecho)*

@@ -1,6 +1,6 @@
 'use client'
 
-import { CalendarDays, FileText, FolderGit2, Globe, LayoutDashboard, ListTodo, Mail, Server, Settings, Shapes, Users } from 'lucide-react'
+import { FileText, FolderGit2, Globe, LayoutDashboard, ListTodo, Server, Settings, Shapes, Users } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { AlertsBell, type BellAlert } from './alerts-bell'
@@ -15,8 +15,6 @@ const NAV = [
   { href: '/servidores', label: 'Servidores', Icon: Server },
   { href: '/clientes', label: 'Clientes', Icon: Users },
   { href: '/presupuestos', label: 'Presupuestos', Icon: FileText },
-  { href: '/agenda', label: 'Agenda', Icon: CalendarDays },
-  { href: '/correo', label: 'Correo', Icon: Mail },
   { href: '/ajustes', label: 'Ajustes', Icon: Settings },
   { href: '/componentes', label: 'Componentes', Icon: Shapes },
 ] as const

@@ -3,7 +3,7 @@ export const API_SCOPES = ['lectura', 'presupuestos', 'escritura'] as const
 export type ApiScope = (typeof API_SCOPES)[number]
 
 export const SCOPE_LABEL: Record<ApiScope, string> = {
-  lectura: 'Lectura (clientes, proyectos, webs, servidores, alertas, agenda)',
+  lectura: 'Lectura (clientes, proyectos, webs, servidores, alertas)',
   presupuestos: 'Presupuestos (ver, descargar y crear borradores)',
   escritura: 'Escritura (crear y cambiar clientes, proyectos, notas y fases de presupuestos; nunca borrar). Incluye lectura',
 }

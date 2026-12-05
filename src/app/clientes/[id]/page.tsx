@@ -7,7 +7,6 @@ import { addClientNote, deleteClient, updateClientField } from '@/lib/client-act
 import { ActionForm, ButtonLink, Card, ConfirmAction, Empty, InlineField, PageTitle, Pill, SubmitButton, TITLE, Table, Textarea } from '@/components/ui'
 import { ClientProjectsCard } from '@/components/clients/client-projects-card'
 import { NewQuoteButton } from '@/components/quotes/new-quote-button'
-import { ClientCommsCard } from '@/components/clients/client-comms-card'
 import { KUMA_STATUS_LABEL, QUOTE_STATUS_LABEL, QUOTE_STATUS_TONE, ago, fmtDate } from '@/lib/format'
 
 export const dynamic = 'force-dynamic'
@@ -26,8 +25,6 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
       websites: { orderBy: { url: 'asc' }, select: { id: true, url: true, label: true, lastStatus: true, kumaStatus: true, sslDaysLeft: true, project: { select: { id: true, name: true } } } },
       quotes: { orderBy: { issuedAt: 'desc' }, select: { id: true, number: true, title: true, status: true, issuedAt: true, validUntil: true } },
       notes: { orderBy: [{ pinned: 'desc' }, { createdAt: 'desc' }] },
-      messages: { orderBy: { receivedAt: 'desc' }, take: 20, select: { id: true, fromAddress: true, subject: true, snippet: true, receivedAt: true, threadId: true, account: { select: { address: true } } } },
-      events: { orderBy: { start: 'desc' }, take: 30, select: { id: true, summary: true, start: true, allDay: true, htmlLink: true } },
     },
   })
   if (!c) notFound()
@@ -105,8 +102,6 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
             </ul>
           )}
         </Card>
-
-        <ClientCommsCard clientId={c.id} messages={c.messages} events={[...c.events].reverse()} />
 
         <Card title="Notas" className="xl:col-span-3">
           <ActionForm action={addClientNote} success="Nota añadida" className="mb-5 flex flex-col gap-3">

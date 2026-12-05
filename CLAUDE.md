@@ -2,7 +2,7 @@
 
 ## Qué es
 
-Central es el CRM personal de Paulo (iServisat): un único sitio para clientes, proyectos de código, webs (de clientes, propias y centralizadas), presupuestos con fases, agenda, correo y notas. Expone un servidor MCP para que Claude y otras apps lean y escriban en él.
+Central es el CRM personal de Paulo (iServisat): un único sitio para clientes, proyectos de código, webs (de clientes, propias y centralizadas), presupuestos con fases y notas. Expone un servidor MCP para que Claude y otras apps lean y escriban en él.
 
 Monousuario. No es un SaaS (para eso existe CRMDev; no mezclar).
 
@@ -63,7 +63,6 @@ src/lib/uptime.ts           comprobador de uptime
 src/lib/audit*.ts           auditoría de dependencias (osv-scanner, endoflife.date); estado a Uptime Kuma en kuma-push.ts
 src/lib/completeness.ts     reglas de información pendiente (un único sitio)
 src/lib/quotes.ts           cálculos de presupuestos (céntimos, totales y rangos, hitos, numeración); contenido común en quote-doc.ts, PDF en quote-pdf.tsx, Word en quote-docx.ts
-src/lib/google.ts           Google con OAuth propio: Gmail (solo lectura) y Calendar; agenda en agenda.ts, ligar a cliente/proyecto en link-targets.ts
 src/lib/quote-ai.ts         asistente de presupuestos con Claude Code del Mac (claude -p, solo Read en storage/quotes/<id>)
 src/lib/project-actions.ts  Server Actions de la ficha de proyecto
 src/lib/settings-actions.ts Server Actions de Ajustes
@@ -74,7 +73,7 @@ src/lib/prisma.ts           cliente Prisma (singleton)
 src/lib/auth.ts, session.ts sesión monousuario con cookie firmada (HMAC)
 src/proxy.ts                redirige a /login sin cookie
 src/lib/alerts.ts           centro de alertas (campana de la navegación y /alertas): un único sitio para decidir qué es alerta
-src/app/                    páginas: / (resumen), alertas, pendientes, proyectos, webs, servidores, clientes, presupuestos, agenda, correo, ajustes, login
+src/app/                    páginas: / (resumen), alertas, pendientes, proyectos, webs, servidores, clientes, presupuestos, ajustes, login
 src/app/api/cron/uptime     endpoint para el cron de uptime (token)
 src/app/api/servidores      lista y estado de servidores para CostGuard (CENTRAL_API_TOKEN)
 src/mcp/server.ts           servidor MCP
