@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.1 — 5/12/2026
+
+- **Login con límite de intentos**: tras 5 contraseñas incorrectas desde una misma dirección, esa dirección queda bloqueada 15 minutos (desde su primer fallo) y la pantalla dice cuánto falta. Durante el bloqueo no se comprueba la contraseña, así que tampoco entra la correcta; entrar bien borra la cuenta. La cuenta vive en la memoria del proceso web: se pierde al reiniciar o desplegar.
+
 ## 0.7.0 — 5/12/2026
 
 - **Retirados los módulos de agenda y correo**: se eliminan las páginas /agenda y /correo, la integración OAuth de Google (Gmail y Calendar), el endpoint /api/v1/agenda, las herramientas MCP search_messages y list_events y los modelos MailAccount, SavedMessage y CalendarEventLink (con los valores GOOGLE y GOOGLE_APP de IntegrationConnection). Los calendarios y el correo se gestionan fuera; la integración de Google que queda es la de Search Console y Analytics por proyecto. Copia de la BD de producción previa al cambio en backups/.

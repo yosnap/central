@@ -111,3 +111,11 @@ MailAccount, SavedMessage y CalendarEventLink (y los valores GOOGLE y GOOGLE_APP
 calendarios y el correo se gestionan fuera de Central; la integración con Google que queda es la de Search Console
 y Analytics por proyecto. La decisión es del usuario (05/12/2026). Copia de seguridad de la BD previa en
 backups/261205-antes-de-quitar-agenda-correo.dump.
+
+## 2026-12-05 · Límite de intentos en el login, por dirección y en memoria
+El login de la contraseña única no tenía freno y Central está en internet. Ahora, tras 5 fallos desde una dirección,
+esa dirección queda bloqueada 15 minutos (`src/lib/login-limit.ts`). La cuenta es por dirección y no global: un tope
+global dejaría que cualquiera bloquease la entrada de Paulo solo con fallar adrede. La dirección es el último valor
+de `x-forwarded-for`, el que añade el proxy de Dokploy; los anteriores los manda quien llama. Si algún día hay otro
+proxy delante (una CDN), todas las peticiones compartirían cuenta y habrá que leer la cabecera de esa CDN. La cuenta
+va en memoria y no en la BD porque «web» es un solo proceso: reiniciar o desplegar la borra, y se acepta.
