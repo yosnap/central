@@ -14,7 +14,7 @@ const SEVERITY: Record<string, { label: string; tone: Tone }> = {
   low: { label: 'Baja', tone: 'muted' }, unknown: { label: 'Sin valorar', tone: 'muted' },
 }
 
-/** Vulnerabilidades de las dependencias (osv-scanner) y rama del framework sin soporte. Solo en proyectos en producción. */
+/** Vulnerabilidades de las dependencias (osv-scanner) y rama del framework sin soporte. En proyectos en producción y en los que se hayan auditado a demanda desde el listado. */
 export function SecurityCard({ projectId, projectName, auditedAt, auditError, advisories }: { projectId: string; projectName: string; auditedAt: Date | null; auditError: string | null; advisories: Advisory[] }) {
   return (
     <Card

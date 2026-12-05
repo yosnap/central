@@ -24,20 +24,21 @@ export async function restoreAdvisory(form: FormData) {
   revalidatePath('/pendientes')
 }
 
-/** Audita ahora las dependencias del proyecto; en producción se le pide al Mac, que tiene las carpetas. */
+/** Audita ahora las dependencias del proyecto (aunque no esté en producción, si tiene carpeta principal); en producción se le pide al Mac, que tiene las carpetas. */
 export async function auditNow(form: FormData) {
   await requireSession()
   const { id } = IdOnly.parse(Object.fromEntries(form))
   const { enqueue, isRemote } = await import('./worker')
-  const { auditTargets, runAudit } = await import('./audit-import')
+  const { auditTargetFor, runAudit } = await import('./audit-import')
   if (isRemote()) {
-    const targets = (await auditTargets()).filter((t) => t.projectId === id).map(({ projectId, path }) => ({ projectId, path }))
-    if (!targets.length) return { error: 'El proyecto no está en producción o no tiene carpeta principal' }
+    const targets = await auditTargetFor(id)
+    if (!targets.length) return { error: 'El proyecto no tiene una carpeta principal que auditar' }
     await enqueue('audit', { targets })
     return
   }
-  if (!(await runAudit(undefined, [id]))) return { error: 'El proyecto no está en producción o no tiene carpeta principal' }
+  if (!(await runAudit(undefined, [id]))) return { error: 'El proyecto no tiene una carpeta principal que auditar' }
   await (await import('./kuma-push')).pushSecurity().catch(() => null)
   revalidatePath(`/proyectos/${id}`)
   revalidatePath('/pendientes')
+  revalidatePath('/proyectos')
 }
