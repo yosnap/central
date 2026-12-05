@@ -10,7 +10,7 @@ Las claves se crean en **Ajustes → Apps conectadas**: un nombre (la app) y uno
 
 | Permiso | Qué permite |
 |---|---|
-| `lectura` | Clientes, proyectos, webs, servidores, alertas, pendientes y agenda |
+| `lectura` | Clientes, proyectos, webs, servidores, alertas y pendientes |
 | `presupuestos` | Presupuestos (ver, PDF, Word y crear borradores) y tarifas |
 | `escritura` | Crear y cambiar clientes, notas, estado y fase de proyectos y, junto con `presupuestos`, el estado y la fecha de las fases de un presupuesto. Nunca borrar. **Implica `lectura`**: al crear la clave se le añade, y las rutas de escritura exigen las dos |
 
@@ -40,8 +40,6 @@ Nunca incluyen IPs, direcciones SSH, rutas de clave, tokens ni secretos (`src/li
   texto se cambia por `[IP oculta]`. Los campos de versión no se tocan.
 - Servidores y alertas, además, sin `host`, `sshPort` ni `panelUrl`, y con las rutas de usuario o de clave
   (`~/…`, `/Users/…`, `/home/…`, `/root/…`, `.ssh/…`, `id_ed25519`, `*.pem`) cambiadas por `[ruta oculta]`.
-- Los errores de lectura de un calendario de Google salen como «No se ha podido leer el calendario «X»»; el detalle
-  queda en el registro del servidor.
 
 | Código | Cuándo | Cuerpo |
 |---|---|---|
@@ -75,7 +73,6 @@ Nunca incluyen IPs, direcciones SSH, rutas de clave, tokens ni secretos (`src/li
 | `GET /api/v1/servidores/{id}` | lectura | Ficha: tarjetas, comprobaciones, contenedores, dominios y proyectos |
 | `GET /api/v1/alertas` | lectura | `{ alerts }`: abiertas, primero las críticas; cada una con `key` estable, `kind`, `level`, `href` y, en las de protección, `fixes` (los comandos) |
 | `GET /api/v1/pendientes` | lectura | `{ pending }`: proyectos a los que les falta información y qué |
-| `GET /api/v1/agenda` | lectura | `{ events, errors? }`. `desde`, `hasta` (AAAA-MM-DD, días de Europe/Madrid, ambos incluidos, como mucho 62), `cliente`; por defecto, 14 días desde ahora. Un día que no existe (2026-02-31) da 400 |
 | `GET /api/v1/presupuestos` | presupuestos | `{ quotes }`. Filtros: `cliente`, `estado` (DRAFT, SENT, ACCEPTED, REJECTED, EXPIRED) |
 | `GET /api/v1/presupuestos/{id}` | presupuestos | Presupuesto completo por id o número (`P-2026-001`); cada fase con su `id` y `version` |
 | `PATCH /api/v1/presupuestos/{id}/fases/{faseId}` | escritura y presupuestos | Estado y fecha prevista de una fase: `{ phase }` |
@@ -164,7 +161,6 @@ read -rs CENTRAL_KEY && export CENTRAL_KEY        # pega la clave y pulsa Intro
 curl -fsS -H "Authorization: Bearer $CENTRAL_KEY" "$CENTRAL_URL/api/v1/estado"
 curl -fsS -H "Authorization: Bearer $CENTRAL_KEY" "$CENTRAL_URL/api/v1/clientes"
 curl -fsS -H "Authorization: Bearer $CENTRAL_KEY" "$CENTRAL_URL/api/v1/proyectos?estado=ACTIVE&limite=20"
-curl -fsS -H "Authorization: Bearer $CENTRAL_KEY" "$CENTRAL_URL/api/v1/agenda?desde=2026-11-18&hasta=2026-11-30"
 curl -fsS -H "Authorization: Bearer $CENTRAL_KEY" -o presupuesto.pdf "$CENTRAL_URL/api/v1/presupuestos/<id>/pdf"
 
 curl -fsS -X POST -H "Authorization: Bearer $CENTRAL_KEY" -H 'content-type: application/json' \
@@ -197,5 +193,3 @@ curl -fsS -X PATCH -H "Authorization: Bearer $CENTRAL_KEY" -H 'content-type: app
   local de desarrollo (se niega a correr con otra). 8 cambios simultáneos con la misma versión en un cliente, un
   proyecto y una fase: gana uno y el resto da conflicto; 8 altas con el mismo nombre: una y el resto `duplicate`.
   Sin el `FOR UPDATE`, falla. Crea sus datos y los borra al terminar.
-- `src/lib/api/events.test.ts`: días de la agenda en Europe/Madrid, también en los cambios de hora y con otra zona
-  en el proceso.

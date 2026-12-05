@@ -43,9 +43,6 @@ Fuente de verdad: `prisma/schema.prisma`.
 | `QuoteItem` | 2 | Fase o paquete del desglose: nombre (`description`), qué incluye (`details`), precio sin IVA (`unitPrice`; «desde» si hay `priceMax`, «hasta», y entonces es variable), cantidad y unidad para paquetes recurrentes, posición |
 | `QuoteMessage` | 2 | Conversación con el asistente de presupuestos: rol, texto, adjuntos, propuesta JSON (`proposal`) y cuándo se aplicó |
 | `QuotePhase` | 2 | Hitos de pago (forma de pago) con % del total, fecha y estado (pendiente, en curso, hecha, facturada) |
-| `MailAccount` | 3 | Buzón de una cuenta conectada (hoy Gmail y Workspace), ligado a su `IntegrationConnection` (`connectionId`), donde están los tokens cifrados |
-| `SavedMessage` | 3 | Correo importante guardado desde Gmail: remitente, destinatarios, asunto, texto (`body`), hilo (`threadId`), fecha, y cliente o proyecto ligado. Se conserva aunque se borre en Gmail |
-| `CalendarEventLink` | 3 | Evento de Google Calendar ligado a un cliente o proyecto (cuenta, calendario, id del evento, título y fechas en caché para las fichas y el MCP) |
 | `ApiKey` | API v1 | Clave de una app conectada (Ajustes → Apps conectadas): nombre, `prefix` visible, `hash` SHA-256 de la clave (la clave nunca se guarda), `scopes` (`lectura`, `presupuestos`, `escritura`), creación, último uso y `revokedAt` (revocar no borra). Ver [API.md](API.md) |
 | `ApiChange` | API v1 | Registro de lo que cambian las apps por la API: `keyId` y `keyName` de la clave, `action` (create, update), `entity` (client, project, note, quotePhase), `entityId`, `fields` (nombres de los campos que cambiaron) y `createdAt`. Nunca guarda valores ni textos de notas, así que no retiene datos personales de un cliente borrado. Solo altas. Ver [API.md](API.md) |
 

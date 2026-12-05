@@ -1,6 +1,6 @@
 // Central — CRM personal de Paulo (iServisat)
 // Fase 1 implementada: Client, Project, ProjectLocation, Website, UptimeCheck, Note, ScanRoot.
-// Fases siguientes ya modeladas: Quote*, Rate, BrandSettings, MailAccount, SavedMessage.
+// Fases siguientes ya modeladas: Quote*, Rate, BrandSettings.
 
 generator client {
   provider = "prisma-client"
@@ -25,8 +25,6 @@ model Client {
   projects  Project[]
   websites  Website[]
   quotes    Quote[]
-  messages  SavedMessage[]
-  events    CalendarEventLink[]
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
 }
@@ -118,8 +116,6 @@ model Project {
   websites        Website[]
   notes           Note[]
   quotes          Quote[]
-  messages        SavedMessage[]
-  events          CalendarEventLink[]
   videos          ProjectVideo[]
   videoChannels   VideoChannelLink[]
   secrets         ProjectSecret[]
@@ -340,48 +336,6 @@ model Note {
   updatedAt DateTime @updatedAt
 }
 
-enum MailProvider {
-  GMAIL
-  GOOGLE_WORKSPACE
-  MICROSOFT
-  IMAP
-}
-
-model MailAccount {
-  id           String       @id @default(cuid())
-  address      String       @unique
-  provider     MailProvider
-  label        String?
-  // las credenciales y tokens nunca van aquí: están cifrados en la conexión (IntegrationConnection.secret)
-  connectionId String?
-  connection   IntegrationConnection? @relation(fields: [connectionId], references: [id], onDelete: SetNull)
-  enabled      Boolean      @default(true)
-  messages     SavedMessage[]
-  createdAt    DateTime     @default(now())
-}
-
-model SavedMessage {
-  id          String       @id @default(cuid())
-  accountId   String?
-  account     MailAccount? @relation(fields: [accountId], references: [id], onDelete: SetNull)
-  externalId  String?      // id del mensaje en el proveedor
-  fromAddress String
-  subject     String
-  snippet     String?
-  body        String?      // texto del mensaje, guardado al marcarlo como importante
-  toAddress   String?
-  threadId    String?      // hilo en el proveedor, para abrirlo en Gmail
-  receivedAt  DateTime
-  important   Boolean      @default(true)
-  clientId    String?
-  client      Client?      @relation(fields: [clientId], references: [id], onDelete: SetNull)
-  projectId   String?
-  project     Project?     @relation(fields: [projectId], references: [id], onDelete: SetNull)
-  createdAt   DateTime     @default(now())
-
-  @@unique([accountId, externalId])
-}
-
 // ───────── Presupuestos (fase 2) ─────────
 
 model BrandSettings {
@@ -496,36 +450,12 @@ model QuoteMessage {
   @@index([quoteId, createdAt])
 }
 
-// Evento de Google Calendar ligado a un cliente o proyecto (título y fechas en caché para las fichas y el MCP)
-model CalendarEventLink {
-  id           String                @id @default(cuid())
-  connectionId String
-  connection   IntegrationConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
-  calendarId   String
-  eventId      String
-  summary      String
-  start        DateTime
-  end          DateTime?
-  allDay       Boolean               @default(false)
-  htmlLink     String?
-  clientId     String?
-  client       Client?               @relation(fields: [clientId], references: [id], onDelete: SetNull)
-  projectId    String?
-  project      Project?              @relation(fields: [projectId], references: [id], onDelete: SetNull)
-  createdAt    DateTime              @default(now())
-  updatedAt    DateTime              @updatedAt
-
-  @@unique([calendarId, eventId])
-}
-
 // ───────── Ajustes e integraciones ─────────
 
 enum IntegrationProvider {
   SN4P      // portfolio sn4p.dev
   YOUTUBE
   BUNNY
-  GOOGLE
-  GOOGLE_APP // cliente OAuth de Google Cloud (id y secreto cifrados) con el que se conectan las cuentas
   META
   GITHUB
   GITLAB
@@ -546,8 +476,6 @@ model IntegrationConnection {
   lastOkAt  DateTime?
   lastError String?
   channels  VideoChannel[]
-  mailboxes MailAccount[]
-  events    CalendarEventLink[]
   createdAt DateTime            @default(now())
   updatedAt DateTime            @updatedAt
 }

@@ -94,12 +94,10 @@ La visión completa está en `VISION.md`. Aquí, el orden de construcción.
 - [x] Presupuestos por fases o paquetes (precio fijo o rango), secciones del documento y Word (.docx)
 - [x] Asistente de presupuestos en la ficha: analiza documentos o tareas y propone; se aplica con un botón
 
-## Fase 7 — Agenda, correo y notas
+## Fase 7 — Agenda, correo y notas (retirada, 2026-12-05)
 
-- [x] Google Calendar (ver, crear y ligar eventos); Gmail y Workspace en solo lectura
-- [ ] Microsoft 365 e IMAP (no hacen falta por ahora)
-- [x] Mensajes importantes ligados a cliente o proyecto; tokens cifrados
-- [x] MCP `search_messages`, `list_events`
+El módulo se ha eliminado de Central (páginas, integración Google, modelos `MailAccount`, `SavedMessage`,
+`CalendarEventLink` y herramientas MCP): las cuentas de correo y los calendarios se gestionan fuera.
 
 ## Fase 8 — Producción e integraciones
 

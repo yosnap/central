@@ -83,7 +83,7 @@ Un proyecto que no interesa (pruebas, experimentos) se excluye: sigue en la BD c
 ## 2026-10-26 · Presupuestos por fases o paquetes, y asistente con Claude Code del Mac
 Los presupuestos no se cobran por horas: el desglose son fases, hitos o paquetes con precio fijo o variable (`unitPrice` como «desde» y `priceMax` como «hasta»), y el total sale en rango si hay alguno variable. La forma de pago son hitos con % del total (`QuotePhase`). El asistente de la ficha usa Claude Code del Mac (`claude -p` con la suscripción, modelo Opus, salida JSON validada con su esquema y con Zod) en lugar de la API: sin clave ni coste por uso, a cambio de que solo funcione con Central en este Mac. Se ejecuta en modo restringido, solo con la herramienta Read y sin MCP, en la carpeta del presupuesto (`storage/quotes/<id>`), y sigue la conversación con `--resume`. Sus criterios de precio son `BrandSettings.pricingGuide` (Ajustes) más los últimos presupuestos de Central. PDF y Word salen del mismo contenido (`src/lib/quote-doc.ts`).
 
-## 2026-10-26 · Correo y agenda solo con Google, por OAuth propio y sin librerías
+## 2026-10-26 · Correo y agenda solo con Google, por OAuth propio y sin librerías *(retirada el 2026-12-05)*
 El correo y la agenda se conectan con Google (Gmail, Workspace y Calendar), que es donde están las cuentas Sn4p, iServisat y Codeia; Microsoft 365 e IMAP quedan fuera hasta que hagan falta. El cliente OAuth lo crea Paulo en su Google Cloud y se pega en Ajustes (cifrado), en lugar de ir en `.env`, para poder conectar varias cuentas desde la interfaz. Las llamadas van con `fetch` contra las APIs REST (sin `googleapis`). El correo es de solo lectura: Central busca y guarda copias de los mensajes importantes ligados a cliente o proyecto, nunca envía. En la agenda sí crea eventos.
 
 ## 2026-11-18 · API v1 con claves por app
@@ -103,3 +103,11 @@ Cada escritura queda en `ApiChange` con la app, la entidad y solo los nombres de
 18/11/2026: sin valores ni textos de notas, para no retener datos personales); la web y el MCP no se registran ahí.
 La lógica vive en `src/lib/api/mutations/` y la usan también las Server Actions (alta y datos de clientes, notas,
 campos de una fase) y `update_phase` del MCP, con la misma validación y el mismo comportamiento que antes.
+
+## 2026-12-05 · Retirados los módulos de agenda y correo
+Central deja de gestionar calendarios y correo: se eliminan las páginas /agenda y /correo, la integración OAuth de
+Google (Gmail y Calendar), la API /api/v1/agenda, las herramientas MCP search_messages y list_events, y los modelos
+MailAccount, SavedMessage y CalendarEventLink (y los valores GOOGLE y GOOGLE_APP de IntegrationConnection). Los
+calendarios y el correo se gestionan fuera de Central; la integración con Google que queda es la de Search Console
+y Analytics por proyecto. La decisión es del usuario (05/12/2026). Copia de seguridad de la BD previa en
+backups/261205-antes-de-quitar-agenda-correo.dump.

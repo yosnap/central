@@ -29,7 +29,6 @@ Si cambias `prisma/schema.prisma`: `bunx prisma db push` en local y documenta el
 | Escáner | `src/lib/scanner.ts`, `scripts/scan.ts`, `docs/ESCANER.md` | Probar con `--csv` antes de importar |
 | Webs y uptime | `src/lib/uptime.ts`, `src/app/webs`, `src/app/api/cron` | |
 | Presupuestos | `src/app/presupuestos`, modelos `Quote*`, `Rate`, `BrandSettings` | Fase 2 |
-| Correo y agenda | modelos `MailAccount`, `SavedMessage` | Fase 3, credenciales cifradas |
 | MCP | `src/mcp/server.ts`, `docs/MCP.md` | Toda herramienta nueva, documentada |
 | UI | `src/components/ui.tsx`, `src/app/globals.css` | Reutilizar componentes y tokens |
 

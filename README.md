@@ -1,8 +1,8 @@
 # Central
 
 Central es el CRM personal de Paulo (iServisat): un único sitio para todo lo que hoy está repartido entre carpetas,
-servidores, paneles y correo. Reúne los proyectos de código, los clientes, las webs y los servidores donde se
-despliegan, los presupuestos, la agenda y las notas, y lo expone por MCP para que Claude y otras apps lo consulten.
+servidores y paneles. Reúne los proyectos de código, los clientes, las webs y los servidores donde se
+despliegan, los presupuestos y las notas, y lo expone por MCP para que Claude y otras apps lo consulten.
 
 Es monousuario y no es un SaaS.
 
@@ -16,8 +16,7 @@ Es monousuario y no es un SaaS.
 - **Webs**: de clientes, propias y servicios centralizados, vigiladas con Uptime Kuma y un comprobador propio.
 - **Servidores**: estado y protección de cada VPS por SSH de solo lectura (modelo infobar), servicios Docker
   enlazados con los proyectos y puertos medidos desde fuera.
-- **Clientes, presupuestos y agenda**: presupuestos por fases con PDF y Word y un asistente con Claude Code,
-  Google Calendar y Gmail en solo lectura ligados a clientes y proyectos.
+- **Clientes y presupuestos**: presupuestos por fases con PDF y Word y un asistente con Claude Code.
 - **Alertas y pendientes**: un único sitio que decide qué necesita atención.
 - **MCP**: servidor stdio para consultar y anotar Central desde Claude Desktop, Claude Code y otras apps.
 

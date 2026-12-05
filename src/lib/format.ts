@@ -1,11 +1,6 @@
 const tz = 'Europe/Madrid'
 export const fmtDate = (d?: Date | null) => (d ? new Intl.DateTimeFormat('es-ES', { timeZone: tz, day: 'numeric', month: 'short', year: 'numeric' }).format(d) : '—')
 export const fmtDateTime = (d?: Date | null) => (d ? new Intl.DateTimeFormat('es-ES', { timeZone: tz, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(d) : '—')
-export const fmtTime = (d?: Date | null) => (d ? new Intl.DateTimeFormat('es-ES', { timeZone: tz, hour: '2-digit', minute: '2-digit' }).format(d) : '—')
-/** «lunes, 27 de octubre», para agrupar la agenda por días. */
-export const fmtDay = (d: Date) => new Intl.DateTimeFormat('es-ES', { timeZone: tz, weekday: 'long', day: 'numeric', month: 'long' }).format(d)
-/** AAAA-MM-DD del día en Madrid (clave para agrupar). */
-export const dayKey = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d)
 export function ago(d?: Date | null) {
   if (!d) return '—'
   const days = Math.floor((Date.now() - d.getTime()) / 864e5)

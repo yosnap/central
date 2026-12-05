@@ -9,7 +9,7 @@ Documento vivo con todas las ideas de Paulo para Central. Lo que ya está constr
 1. **Organizar y compactar** toda la información que hoy está repartida en carpetas (las carpetas de proyectos del Mac y las que se añadan): qué proyectos hay, de quién son, en qué estado, dónde están publicados y qué sobra en disco.
 2. **Una sola fuente de verdad** para el bot y los agentes (vía MCP): cualquier pregunta sobre un proyecto, un cliente o una web se responde desde Central.
 3. **Material comercial reutilizable**: cada proyecto con su miniatura, enlaces, métricas y textos para enviarlo al portfolio o montar vídeos sin buscar nada a mano.
-4. **Gestión del negocio**: presupuestos con logo y fases, agenda, correo y notas por cliente.
+4. **Gestión del negocio**: presupuestos con logo y fases y notas por cliente.
 
 Principio: **los datos se editan en Central y viven en su base de datos**, no en ficheros dentro de cada repo. El escáner aporta lo que se puede detectar; lo demás se completa en formularios, y Central avisa de lo que falta (hecho, ver `MODELO-DATOS.md` › Información pendiente).
 
@@ -141,12 +141,10 @@ Las webs se vigilan con **Uptime Kuma** (open source, autoalojado fuera de los s
 
 Cada VPS donde hay proyectos desplegados se vigila con el mismo modelo que CostGuard/infobar: SSH con un usuario de solo lectura, sin agente. CPU, memoria, disco, servicios de Docker con sus réplicas, sesiones e intentos de acceso, puertos abiertos desde Internet, 12 comprobaciones de protección y mantenimiento pendiente. Cada servicio de proyecto indica en qué servidor vive, así la ficha muestra web + contenedor + servidor. Detalle en `SERVIDORES.md`.
 
-## 8. Clientes, presupuestos, agenda y correo
+## 8. Clientes y presupuestos
 
-- **Clientes**: datos fiscales, contactos, proyectos, webs, presupuestos, notas, mensajes. *(base hecha)*
+- **Clientes**: datos fiscales, contactos, proyectos, webs, presupuestos y notas. *(base hecha)*
 - **Presupuestos**: datos de marca y logo, tarifas, partidas, IVA, numeración, PDF con logo, fases con % a facturar y seguimiento. *(hecho)*
-- **Agenda**: calendarios Sn4p, iServisat y Codeia; eventos ligados a cliente/proyecto. *(hecho con Google Calendar)*
-- **Correo**: Gmail, Google Workspace, Microsoft 365, IMAP del hosting; guardar mensajes importantes y ligarlos a cliente. Credenciales cifradas. *(hecho con Gmail y Workspace, solo lectura)*
 
 ---
 
