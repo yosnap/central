@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0 — 5/12/2026
+
+- **Retirados los módulos de agenda y correo**: se eliminan las páginas /agenda y /correo, la integración OAuth de Google (Gmail y Calendar), el endpoint /api/v1/agenda, las herramientas MCP search_messages y list_events y los modelos MailAccount, SavedMessage y CalendarEventLink (con los valores GOOGLE y GOOGLE_APP de IntegrationConnection). Los calendarios y el correo se gestionan fuera; la integración de Google que queda es la de Search Console y Analytics por proyecto. Copia de la BD de producción previa al cambio en backups/.
+- **Proyectos**: nueva columna «Situación» con filtro (Alerta crítica / Avisos / Sin avisos): resume vulnerabilidades abiertas por actualizar, ramas de framework sin soporte y auditorías fallidas o caducadas.
+- **Seguridad**: dependencias actualizadas — cross-spawn 7.1.2 (GHSA-ghv9-86vm-4v8m crítica, GHSA-m6qr-m48x-3xhh), effect 3.22.6 (GHSA-7589-6fvf-x4pw) y ws 8.23.1 (GHSA-37g9-w4hg-h9qr), con overrides en package.json porque ws y effect venían fijados por engine.io-client y @prisma/config.
+
 ## 0.6.10 — 3/12/2026
 
 - Servidores, servicios Docker: arreglados dos fallos del script de lectura que dejaban servicios sin imagen ni dominios. Uno grave: el campo de reinicio de los servicios de Swarm (`.Spec.RestartCondition`) no existe en Docker, así que `docker service inspect` fallaba para cada servicio y se perdía su imagen y sus dominios (afecta a los servidores con Swarm; por eso la app nextjs de Bloommarbella salía «Otro» sin dominios). El otro: Easypanel escribe las reglas del proxy con comillas dobles (`Host("…")`) y el script solo leía las comillas reversas de Dokploy; ahora lee ambas. Además la sección de detalle va antes en el script y con 8 s de presupuesto (en Colify, docker lento, antes no llegaba a terminar: 2 s eran pocos). `recoger-root.sh` pasa a la v8, ya instalada en los 8 servidores (con backup `recoger-root.bak-261203` en cada uno).

@@ -1,6 +1,6 @@
 {
   "name": "central",
-  "version": "0.6.10",
+  "version": "0.7.0",
   "private": true,
   "description": "Central — CRM personal de Paulo (iServisat): clientes, proyectos, webs, presupuestos, agenda y correo.",
   "type": "module",
@@ -84,5 +84,9 @@
   "packageManager": "bun@1.4.4",
   "engines": {
     "bun": ">=1.4.0"
+  },
+  "overrides": {
+    "ws": "^8.23.0",
+    "effect": "^3.22.1"
   }
 }
